@@ -42,7 +42,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body align-items-center">
-                    <input id="upid" class="mb-2" style="margin-right: 15px;" ><label>현재 ID</label><br>
+                    <input id="upid" class="mb-2" style="margin-right: 15px;"><label>현재 ID</label><br>
                     <input id="upname" class="mb-2" placeholder="새 이름"><br>
                     <input id="upprice" class="mb-2" type="number" placeholder="새 가격"><br>
                     <input id="upcate" class="mb-2" placeholder="새 카테고리">
@@ -108,6 +108,9 @@
             xhr.onload = function () {
                 if (xhr.status === 201) {
                     getList();
+                    document.getElementById("addname").value = "";
+                    document.getElementById("addprice").value = "";
+                    document.getElementById("addcate").value = "";
                     document.querySelector("#add .btn-close").click();
                 } else {
                     console.log(xhr.status, xhr.statusText);
@@ -117,7 +120,10 @@
 
         function click3(id, name, price, category) {
             document.getElementById("upid").value = id;
-          
+            document.getElementById("upname").value = name;
+            document.getElementById("upprice").value = price;
+            document.getElementById("upcate").value = category;
+
             const modal = new bootstrap.Modal(document.getElementById("update"));
             modal.show();
         }
