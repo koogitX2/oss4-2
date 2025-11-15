@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Assignment4-2</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="mb-4">
+    <h1 class="mb-4">마트 상품 관리</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add">상품 추가</button>
+    <button id="load" class="btn btn-success ms-2">목록 불러오기</button>
+
+    <div id="list" class="mb-4"></div>
+    <div class="modal fade" id="add" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">새 상품 추가</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input id="addname" class="mb-3" placeholder="상품명"><br>
+                    <input id="addprice" class="mb-3" placeholder="가격" type="number"><br>
+                    <input id="addcate" class="mb-3" placeholder="카테고리">
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="chuga">추가</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="update" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">상품 수정</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body align-items-center">
+                    <input id="upid" class="mb-2" style="margin-right: 15px;" ><label>현재 ID</label><br>
+                    <input id="upname" class="mb-2" placeholder="새 이름"><br>
+                    <input id="upprice" class="mb-2" type="number" placeholder="새 가격"><br>
+                    <input id="upcate" class="mb-2" placeholder="새 카테고리">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-warning" id="sujung">수정</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.onload = function () {
+            const btnload = document.getElementById("load");
+            const btnadd = document.getElementById("chuga");
+            const btnup = document.getElementById("sujung");
+
+            btnload.addEventListener("click", getList);
+            btnadd.addEventListener("click", addData);
+            btnup.addEventListener("click", updateData);
+            getList();
+        };
+        function getList() {
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", "https://6918349021a96359486f1dee.mockapi.io/api/my_data");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.send();
+
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    const data = JSON.parse(xhr.response);
+                    const listArea = document.getElementById("list");
+                    let html = "<ul>";
+                    for (let key in data) {
+                        html += `
+                     <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <b>${data[key].name}</b> / ${data[key].price}원 / ${data[key].category} <br>ID: ${data[key].id}
+                    </div>
+                    <div>
+                        <button class='btn btn-warning btn-sm' onclick=" click3('${data[key].id}','${data[key].name}','${data[key].price}','${data[key].category}')"> 수정</button>
+                        <button class='btn btn-danger btn-sm' onclick="deleteData('${data[key].id}')">삭제</button>
+                    </div>
+                </li>`;
+                    }
+                    html += "</ul>";
+                    listArea.innerHTML = html;
+                } else {
+                    console.log(xhr.status, xhr.statusText);
+                }
+            };
+        }
+        function addData() {
+            const name = document.getElementById("addname").value;
+            const price = Number(document.getElementById("addprice").value);
+            const cate = document.getElementById("addcate").value;
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", "https://6918349021a96359486f1dee.mockapi.io/api/my_data");
+            xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+            const data = { name: name, price: price, category: cate };
+            xhr.send(JSON.stringify(data));
+
+            xhr.onload = function () {
+                if (xhr.status === 201) {
+                    getList();
+                    document.querySelector("#add .btn-close").click();
+                } else {
+                    console.log(xhr.status, xhr.statusText);
+                }
+            };
+        }
+
+        function click3(id, name, price, category) {
+            document.getElementById("upid").value = id;
+          
+            const modal = new bootstrap.Modal(document.getElementById("update"));
+            modal.show();
+        }
+        function updateData() {
+            const id = document.getElementById("upid").value;
+            const name = document.getElementById("upname").value;
+            const price = Number(document.getElementById("upprice").value);
+            const category = document.getElementById("upcate").value;
+
+            const xhr = new XMLHttpRequest();
+            xhr.open("PUT", "https://6918349021a96359486f1dee.mockapi.io/api/my_data/" + id);
+            xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+            const data = { name: name, price: price, category: category };
+            xhr.send(JSON.stringify(data));
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    getList();
+                    document.querySelector("#update .btn-close").click();
+                } else {
+                    console.log(xhr.status, xhr.statusText);
+                }
+            };
+        }
+        function deleteData(id) {
+            if (!confirm("삭제하시겠습니까?")) return;
+            const xhr = new XMLHttpRequest();
+            xhr.open("DELETE", "https://6918349021a96359486f1dee.mockapi.io/api/my_data/" + id);
+            xhr.send();
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    getList();
+                } else {
+                    console.log(xhr.status, xhr.statusText);
+                }
+            };
+        }
+    </script>
